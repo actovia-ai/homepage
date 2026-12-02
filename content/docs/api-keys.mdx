@@ -28,8 +28,8 @@ Weather (Open-Meteo) and models running on [Ollama](#ollama) need no key.
 ## Model providers
 
 Pick one or several. After you paste a key under **Provider keys**, **Retrieve
-model list** asks the provider which models the key can use, which also tells
-you the key works before you chat. More on choosing models in [Models & providers](/docs/chat/models).
+model list** fetches models for providers that offer a list. For Azure and
+Amazon Bedrock, enter the deployment name or model ID yourself. More on choosing models in [Models & providers](/docs/chat/models).
 
 ### OpenAI
 
@@ -82,6 +82,16 @@ Azure needs a deployed model rather than a single key:
    **Endpoint**.
 3. In Actovia, choose **Azure OpenAI** and fill in the key, the endpoint, the
    API version and your deployment's name.
+
+### Amazon Bedrock
+
+Amazon Bedrock is available in the current desktop development build.
+
+1. In the [Amazon Bedrock console](https://console.aws.amazon.com/bedrock/), select your AWS Region and create a [Bedrock API key](https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys.html).
+2. In Actovia, open **Settings → AI Providers → Amazon Bedrock** and enter the key and region. The region defaults to `us-east-1` when left blank.
+3. Enter a model ID, inference profile ID, or ARN that supports streaming through the [Bedrock Converse API](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html). Copy it from the AWS console for your region and account.
+
+Actovia streams requests through Bedrock Runtime. Inference profile ARNs carry their own AWS Region. The desktop host configured with this provider can also answer chats from paired clients.
 
 ### Ollama
 
