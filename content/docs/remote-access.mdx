@@ -31,9 +31,11 @@ The computer keeps only a hash of the phone's token.
 
 [Actovia Web](/docs/web) pairs each browser profile as its own device, separate
 from your phone. Enable **Browser terminals** in the Mac app's **Settings →
-Devices**, forward a private HTTPS address to `127.0.0.1:63130`, then pair with
-a one-time code and a passkey. The browser access switch starts Actovia's
-listener; Tailscale Serve supplies the reverse proxy.
+Devices**, put an HTTPS reverse proxy in front of `127.0.0.1:63130` (such as
+Caddy, Nginx, or Tailscale Serve on a free port), enter that exact HTTPS origin
+as **Browser address**, then pair with a one-time code and a passkey. The
+browser access switch starts Actovia's listener; your reverse proxy terminates
+TLS and preserves the `Host` header.
 
 See the [Actovia Web guide](/docs/web) for setup, screenshots, passkey unlock,
 device revocation and connection troubleshooting. Browser automation is a

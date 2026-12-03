@@ -15,43 +15,105 @@ hosted copy of your data.
 
 ## Set up the connection
 
-The browser access switch starts Actovia's local web server. Tailscale Serve
-provides the private HTTPS reverse proxy to that server; the switch does not
-configure or replace Tailscale. Pairing authorizes each browser independently.
+The browser access switch starts Actovia's local web server on `127.0.0.1:63130`.
+You place an HTTPS reverse proxy in front of it and enter that exact HTTPS
+origin in **Settings → Devices → Browser terminals**. Pairing authorizes each
+browser independently.
 
 A browser is its own device, separate from your iPhone. Each browser profile
 gets a name, credentials and its own entry in **Settings → Devices**. Reloading
 or unlocking it resumes that device; it does not add another one.
 
+### Option A: Existing reverse proxy (Caddy, Nginx, homelab domain)
+
+If you already run Caddy or Nginx on port `443` (on the Mac or in Docker on the
+Mac), add a subdomain for Actovia there instead of running `tailscale serve` on
+port `443`.
+
+**Caddy** (native on Mac):
+
+```text
+actovia.example.com {
+  reverse_proxy 127.0.0.1:63130
+}
+```
+
+If Caddy runs inside Docker on macOS, point `reverse_proxy` at
+`host.docker.internal:63130` instead of `127.0.0.1:63130`. Caddy preserves the
+original `Host` header and streams server-sent events (`text/event-stream`) by
+default.
+
+**Nginx**:
+
+```nginx
+server {
+  listen 443 ssl http2;
+  server_name actovia.example.com;
+
+  # ... your TLS certificate config ...
+
+  location / {
+    proxy_pass http://127.0.0.1:63130;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_buffering off;
+    proxy_cache off;
+    proxy_read_timeout 3600s;
+  }
+}
+```
+
+`proxy_set_header Host $host;` is required: without it, Nginx sends
+`Host: 127.0.0.1:63130` upstream and Actovia rejects the request with
+`FORBIDDEN_ORIGIN`. `proxy_buffering off;` keeps streaming replies responsive.
+
+### Option B: Tailscale Serve
+
+If you do not already run a reverse proxy on port `443`, [Tailscale Serve](https://tailscale.com/docs/reference/tailscale-cli/serve)
+can provide the private HTTPS endpoint on your tailnet:
+
 1. Keep Actovia running on your Mac. Install [Tailscale](https://tailscale.com)
    on the Mac and the computer running the browser, and connect both to your
    private tailnet.
 2. On the Mac, inspect any existing Serve configuration with
-   `tailscale serve status`. If its HTTPS root is unused, run:
+   `tailscale serve status`.
+   - If port `443` is free and you do not run Caddy or Nginx on `443`, run:
 
-   ```bash
-   tailscale serve --bg http://127.0.0.1:63130
-   ```
+     ```bash
+     tailscale serve --bg http://127.0.0.1:63130
+     ```
 
-   Tailscale may ask you to enable HTTPS certificates. Use the private HTTPS
-   address it prints. Do not replace an existing Serve route that another app
-   uses; choose another HTTPS port if needed, and include it in the address.
-   See the [Serve command reference](https://tailscale.com/docs/reference/tailscale-cli/serve).
+   - If port `443` is already used by Nginx, Caddy, or another service, pass a
+     different HTTPS port so Tailscale Serve does not take over port `443` and
+     cut off existing services:
 
-3. In Actovia, open **Settings → Devices → Browser terminals**. Enter that
-   HTTPS address, turn on browser access and save. The address must be an
-   origin, such as `https://your-mac.example.ts.net`, without a path or query.
-4. Choose **Pair a browser**. Open the address in the browser, give the device
-   a name, paste the one-time code and create a passkey when prompted. The
-   code expires in two minutes and is consumed once; after a cancelled
-   verification, create a new code.
+     ```bash
+     tailscale serve --bg --https=8443 http://127.0.0.1:63130
+     ```
+
+     (Use `tailscale serve reset` if you previously bound port `443` by mistake.)
+
+   Tailscale may ask you to enable HTTPS certificates. Use the exact HTTPS
+   origin it prints (including `:8443` if you chose a custom port).
+
+### Enable and pair in Actovia
+
+1. In Actovia, open **Settings → Devices → Browser terminals**. Enter the exact
+   HTTPS origin from your reverse proxy (for example
+   `https://actovia.example.com` or `https://your-mac.example.ts.net:8443`),
+   turn on browser access, and click **Save browser access**. The address must be
+   an origin without a path or query.
+2. Choose **Pair a browser**. Open that exact HTTPS address in the browser, give
+   the device a name, paste the one-time code and create a passkey when
+   prompted. The code expires in two minutes and is consumed once; after a
+   cancelled verification, create a new code.
 
 <Screenshot
   id="settings-web-access"
   platform="desktop"
   layout="content"
   src="/docs/shots/settings-web-access.png"
-  caption="Browser terminals in the Mac app's Devices settings. This example uses a placeholder HTTPS address; enter the address from your own proxy."
+  caption="Browser terminals in the Mac app's Devices settings. Enter the exact HTTPS origin from your reverse proxy (custom domain or Tailscale Serve)."
 />
 
 <Screenshot
@@ -63,27 +125,47 @@ or unlocking it resumes that device; it does not add another one.
 />
 
 Actovia does not configure Tailscale, sign you in to a VPN, or enable Funnel.
-Do not forward the trusted local API on port `60223`. A private HTTPS reverse
-proxy other than Tailscale works too: forward to `127.0.0.1:63130`, preserve
-the original `Host`, and allow streaming responses without buffering. The
-proxy address and Actovia's configured browser address must match exactly.
-Tailscale network membership alone never grants access to chats. Use a hostname whose other services you trust: browser cookies are scoped to the hostname, including across ports.
+Do not forward the trusted local API on port `60223`. Any HTTPS reverse proxy
+works as long as it forwards to `127.0.0.1:63130`, preserves the original `Host`
+header, and allows streaming responses without buffering. The browser URL and
+Actovia's configured **Browser address** must match exactly (scheme, hostname,
+and port). Tailscale or LAN membership alone never grants access to chats. Use a
+hostname whose other services you trust: browser cookies are scoped to the
+hostname, including across ports.
 
 ## Connection troubleshooting
 
-Check the browser's system proxy. A browser may send the private Tailscale
-hostname through an HTTP/SOCKS proxy even when `curl` connects directly.
+### `403 FORBIDDEN_ORIGIN`
+
+Actovia returns `FORBIDDEN_ORIGIN` whenever the incoming `Host` or `Origin`
+header does not match the **Browser address** saved in **Settings → Devices →
+Browser terminals**:
+
+- **Opening `http://127.0.0.1:63130` directly**: direct loopback access in a
+  browser is blocked by design. Open the HTTPS reverse-proxy URL instead.
+- **Configured Browser address does not match**: if you switched from Tailscale
+  Serve to a custom domain (or added a port such as `:8443`), update **Browser
+  address** in Actovia Settings to match the exact URL in your browser's address
+  bar and click **Save browser access**.
+- **Reverse proxy overwrote `Host`**: in Nginx, ensure
+  `proxy_set_header Host $host;` is set. Without it, Nginx forwards
+  `Host: 127.0.0.1:63130` instead of your domain.
+
+### `ERR_CONNECTION_CLOSED` or browser proxy interference
+
+Check the browser's system proxy. A browser may send a private Tailscale or
+homelab hostname through an HTTP/SOCKS proxy even when `curl` connects directly.
 This can produce `ERR_CONNECTION_CLOSED` before Actovia receives the request.
 
-Add your exact Tailscale hostname, without `https://` or a path, to the proxy
-client's system-proxy bypass list. On macOS, you can also add it under
-**System Settings → Network → your network service → Details → Proxies →
-Bypass proxy settings for these hosts & domains**. Keep the existing entries.
-See [Apple's proxy settings guide](https://support.apple.com/guide/mac-help/mchlp2591/mac).
+Add your exact hostname, without `https://` or a path, to the proxy client's
+system-proxy bypass list. On macOS, you can also add it under **System Settings
+→ Network → your network service → Details → Proxies → Bypass proxy settings for
+these hosts & domains**. Keep the existing entries. See [Apple's proxy settings
+guide](https://support.apple.com/guide/mac-help/mchlp2591/mac).
 
 Turning the system proxy off briefly can distinguish a proxy-routing problem
-from an Actovia or Tailscale problem. You do not need to reconfigure Serve if
-the same HTTPS URL already works when connected directly.
+from an Actovia or reverse-proxy problem. You do not need to reconfigure Serve
+or Caddy if the same HTTPS URL already works when connected directly.
 
 ## Use, lock and revoke a browser
 
