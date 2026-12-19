@@ -14,13 +14,14 @@ the model can search them and open any summary back up to the full text when
 you ask about something said long ago.
 
 The newest exchanges are always sent whole. Under **Settings → Memory →
-Context management**:
+Long conversations**:
 
-- **Lossless context management** — on by default.
-- **Compaction threshold** — how full the context gets before compacting,
-  50–95% (default 75%).
-- **Fresh tail size** — how many of your latest messages, with everything that
-  answered them, are never compacted (2–24, default 6).
+- **Summarize long conversations** — on by default.
+- **Summarize at** (compaction threshold) — how full the context gets before compacting,
+  30–95% (default 40%). A value you have already set is retained.
+- **Recent exchanges kept word for word** (fresh tail size) — how many of your latest exchanges stay in full,
+  including each user message, assistant responses and tool results
+  (2–24, default 6).
 
 <Screenshot
   id="chat-compaction"
@@ -32,13 +33,19 @@ Context management**:
 
 ## Across chats
 
-A chat can read another one when you hand it over. In the sidebar, open a
-chat's menu and choose **Copy conversation ID**, then paste the ID into another
-chat with a question — "what did we decide in this one?". The model looks that
-conversation up, reads what it needs, and says which chat it drew on.
+With **Use memory in chats** enabled, Actovia can recall relevant facts from
+other conversations. When you ask about a precise earlier fact, date, amount
+or item in a previous answer, it can search your saved chat history and read
+the original messages. Saved memories include internal links to the chats
+and messages that support them. The assistant can follow those links, search
+for distinctive words and identify the conversation by its title.
 
-This is not long-term memory: nothing is copied anywhere, and a chat only reads
-another when you give it the ID.
+To point the assistant to a particular conversation, open its sidebar menu,
+choose **Copy conversation ID**, and paste the ID into another chat with a
+question such as “what did we decide in this one?”.
+
+See [Memory](/docs/memory) for capture, recall and linked memories when you
+delete a chat.
 
 <Screenshot
   id="chat-recall-across"

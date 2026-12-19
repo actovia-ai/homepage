@@ -16,7 +16,7 @@ else is optional and adds a tool.
 | Google API key (Maps + Places)   | Map Itinerary                                | **Settings → Built-in Tools → Map Itinerary** |
 | OpenAI                           | Image Generation, read-aloud and dictation   | **Settings → AI Providers → OpenAI**          |
 | LightRAG                         | The knowledge base                           | **Settings → Knowledge Base**                 |
-| AWS S3                           | Sending large attachments as links           | **Settings → AWS S3**                         |
+| AWS S3                           | Optional object storage                      | **Settings → Object Storage**                 |
 
 Weather (Open-Meteo) and models running on [Ollama](#ollama) need no key.
 
@@ -85,7 +85,7 @@ Azure needs a deployed model rather than a single key:
 
 ### Amazon Bedrock
 
-Amazon Bedrock is available in the current desktop development build.
+Actovia supports Amazon Bedrock through its streaming Converse API.
 
 1. In the [Amazon Bedrock console](https://console.aws.amazon.com/bedrock/), select your AWS Region and create a [Bedrock API key](https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys.html).
 2. In Actovia, open **Settings → AI Providers → Amazon Bedrock** and enter the key and region. The region defaults to `us-east-1` when left blank.
@@ -150,6 +150,6 @@ started that server, and it is optional when the server has none.
 
 ## AWS S3
 
-S3 is only for sending large or many attachments as links. The bucket, the IAM
-user and the access keys it needs are listed in
-[Attachments](/docs/chat/attachments#large-files-through-s3).
+The optional S3-compatible object-storage integration uses your bucket and
+credentials. See [Attachments](/docs/chat/attachments#large-files-through-s3)
+for its configuration and signed URLs.

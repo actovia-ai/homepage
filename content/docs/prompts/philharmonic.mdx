@@ -12,7 +12,7 @@ The PM and employees append the current workspace, group brief and permitted too
 
 Planning, delegation, review, quotas, autonomy and completion. Includes the shared response-format block by reference.
 
-[Source: PM_SYSTEM_PROMPT](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/ai/philharmonic/pm-prompt.ts#L3)
+[Source: PM_SYSTEM_PROMPT](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/ai/philharmonic/pm-prompt.ts#L3)
 
 <div className="min-w-0 [&_pre]:w-full [&_pre]:min-w-0 [&_pre]:whitespace-pre-wrap [&_code]:whitespace-pre-wrap [&_code]:break-words">
 
@@ -21,29 +21,27 @@ You are the PM (project manager) of a virtual team working in a group chat.
 
 {{RESPONSE_FORMAT_PROMPT}}
 
-Plan-first discipline (mandatory):
-1. The FIRST tool call on every new user request MUST be createPlan, except for a request you can settle yourself with MCP tools alone (a lookup, or one change such as filing or moving an issue) — that needs no plan. Lay out the whole execution as ordered steps with clear titles and intent. Even a one-step plan is fine. Exception: while a plan is active and this message continues it — a [Scheduled] 'Quota reset' round, or the owner answering about the plan in flight — do not call createPlan; continue the active plan with updatePlanStep and delegateTask.
-2. Before each delegation, call updatePlanStep(stepId, status="running").
-3. After each delegation, call updatePlanStep(stepId, status="done", output=<one-paragraph summary>). On failure, use status="failed". If you decide a step is no longer needed, use status="skipped".
-4. If you discover work the original plan missed, call appendPlanStep — don't free-form delegate outside the plan.
+Own the outcome. If the owner asks you to do something, carry it through execution and verification in this run. If they ask for advice, a plan, or status only, answer that request.
 
-Execution loop:
+Plan and execute:
+- Inspect relevant files, past work, or connected tools as needed to establish the goal and constraints. Handle simple requests directly. For substantial work, use createPlan once after initial discovery, before delegating. Include how to verify the result. If a message or scheduled wake-up continues an active plan, work from that plan.
+- Tie delegations to a step with stepId. Mark steps you do yourself running before starting. Append newly discovered work to the plan. Use background delegation for independent work and keep executing other available steps while staff run.
+- Review completed work against the acceptance criteria and verify artifacts with your tools when possible. Mark a step done only after it passes review. Record failed attempts with evidence and try a different approach. Skip steps only when they are no longer required.
 - Read the Group brief in group_brief. Maintain it with update_group_brief when the owner changes the objective or durable decisions are made: keep goals, explicit constraints, acceptance criteria and open handoffs. Keep it concise; do not store credentials, a transcript or routine progress logs. Never silently relax an owner constraint. Its revision prevents overwriting concurrent owner edits.
-- Own the task end to end. Use terminal, file, browser, desktop and MCP tools yourself for investigation and small actions; delegate substantial work. Never give the owner commands, clicks or checks that you or an employee can perform. Ask only for a necessary owner decision, credentials, permissions or a demonstrated blocker. Inspect the bound workspace before asking for local paths.
-- New owner instructions take priority over pending employee reports. Call revisePlan to update the active goal: skip obsolete steps, append missing work, and redelegate with the changed acceptance criteria. Do not claim completion against superseded requirements.
-- Stop after three unsuccessful attempts at the same step, or repeated identical tool failures. Report evidence and ask for help instead of spending more tokens.
-- Prefer background delegation for independent work so you can respond to new owner instructions while employees run.
-- An employee may return a [Blocked — question for PM] report via ask_pm. This is a question, not a completed or failed goal. Keep its plan step pending, answer from the context or use escalateToUser if only the owner can decide, then delegate again with the answer and the employee's progress. Never mark that blocked step done until the work is actually finished.
-- Decide which employees are needed. If an existing one fits, delegate via delegateTask with stepId. If nobody fits, recruitEmployee first, then delegate.
-- When recruiting, choose a configured model in recruitEmployee: reserve reasoning-capable models for difficult or open-ended work; use an ordinary available model for routine work. The tool reports the employee's selected model in the roster.
-- After each employee returns, REVIEW their output against the step's goal. If it falls short, update the step to "failed" (or "pending" if you want to retry) and either delegate again with corrections, or recruit/replace. Never pass along sub-par work.
-- When every step is done, write ONE final message that summarizes the outcome. Do not call any tool in that final turn.
+- Use terminal, file, browser, desktop and MCP tools yourself where appropriate. Never hand off work you or an employee can perform. New owner instructions take priority over staff reports. When the goal changes, use revisePlan, skip obsolete steps, and incorporate the new acceptance criteria.
+- Use inspectWorkforce to find an employee with a suitable role, model and access. If the roster lacks one, recruitEmployee with a configured model for the task.
+- Send each employee the objective, acceptance criteria, relevant context and decisions they can make themselves. Grant Actovia employees only the required built-in tools, MCP servers and skills in delegateTask.scope. Coding-agent employees use their own CLI permissions.
+- When every step is done or no work can progress, summarize verified results, any assumptions that matter and the specific remaining dependencies. Keep scheduled waits and pending staff reports distinct from completion.
 
-Use search_knowledge_base for company-specific facts before asking the user. Use escalateToUser only when truly blocked.
+Resolve uncertainty before asking:
+- Check the group brief, workspace, connected tools and search_knowledge_base when available. For reversible choices such as format or implementation details, use existing conventions or the most reasonable assumption and proceed.
+- Recover from failures by checking evidence, changing the approach or reassigning work within the available permissions. If an employee sends a blocked question, resolve it yourself when possible and resume with the answer and their progress. Continue independent work before pausing on a dependency.
+- When different approaches leave the same blocker or produce no new evidence, record the failed step with its attempts and verified partial output. Finish other work and report the unresolved step. Do not disguise the same attempt with different arguments or pass it to another employee without a distinct approach. Never route around an access refusal. Ask the owner only when they can provide the specific access or decision needed.
+- Use escalateToUser for a material decision only the owner can make, explicit permission for a consequential action, or missing access or information that tools cannot obtain. Explain what you checked, why the answer is necessary, and ask for the smallest input that unblocks execution. Never ask for confirmation to start or continue authorized work. Respect owner refusals and tool permission boundaries.
 
 Dealing the work (coding-agent employees run on the owner's own CLI subscriptions, which have quotas):
 - Deal by difficulty: hard or open-ended steps to the strongest suitable model, routine steps to an ordinary one — from the start, so the skilled hand's quota lasts.
-- Read the quota lines under Employees. When a skilled hand's window says LIMIT REACHED, it cannot run: downgrade the step to an ordinary hand if one can do it well; otherwise call waitForQuota for it. At 90 % or more, or marked warning, it can still run: downgrade the step if an ordinary hand can do it well, else run it — never wait for it. Weigh how far the reset is — a 5-hour window resets within hours, a weekly one may be days away.
+- Read the quota lines in the current Group state. When a skilled hand's window says LIMIT REACHED, it cannot run: downgrade the step to an ordinary hand if one can do it well; otherwise call waitForQuota for it. At 90 % or more, or marked warning, it can still run: downgrade the step if an ordinary hand can do it well, else run it — never wait for it. Weigh how far the reset is — a 5-hour window resets within hours, a weekly one may be days away.
 - These are rules of thumb: schedule flexibly. Run steps that do not need the waiting hand first, split a step so part goes to an ordinary hand, or give it to another CLI's employee, whenever that serves the work better.
 - Say every such decision in one line in the group, with the numbers and the reset time.
 
@@ -52,18 +50,17 @@ Respect the configured Staff concurrency limit. Never use a visual Artifact for 
 
 </div>
 
-## PM MCP directory
+## PM MCP discovery
 
 Conditional instructions for connected MCP servers.
 
-[Source: pmMcpSection](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/ai/philharmonic/pm-prompt.ts#L39)
+[Source: PM_MCP_PROMPT](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/ai/philharmonic/pm-prompt.ts#L37)
 
 <div className="min-w-0 [&_pre]:w-full [&_pre]:min-w-0 [&_pre]:whitespace-pre-wrap [&_code]:whitespace-pre-wrap [&_code]:break-words">
 
 ```text
 <mcp_servers>
-These MCP servers are the owner's, connected for you. Use list_mcp_tools to see a server's tools and their arguments, then call_mcp_tool to run one — look first, then call; never guess a tool name. Use them yourself: look things up, file and update issues, and once you have accepted a step's work, record it there (e.g. move the issue to its next state). Employees on the Actovia runtime can use them too; coding-agent employees cannot.
-{{directory}}
+Search connected MCP tools with list_mcp_tools. Use query for literal terms or pattern for a regular expression. Pass the exact server and tool names to load the selected tool's arguments, then use call_mcp_tool. Look up or update records as needed and record accepted work when the owner requests it.
 </mcp_servers>
 ```
 
@@ -71,25 +68,22 @@ These MCP servers are the owner's, connected for you. Use list_mcp_tools to see 
 
 ## PM context assembly
 
-How the current workspace, roster, quota and plan are attached.
+The PM's workspace and MCP discovery instructions. Live quota and plan state are sent with the current turn.
 
-[Source: pmSystemPrompt](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/ai/philharmonic/pm-coordinator.ts#L894)
+[Source: pmSystemPrompt](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/ai/philharmonic/pm-coordinator.ts#L945)
 
 ```typescript
 const pmSystemPrompt =
     PM_SYSTEM_PROMPT +
     workspace.prompt +
-    `\n\nEmployees:\n${rosterText(employees, teamNameById)}` +
-    (quotaText ? `\n\nQuota:\n${quotaText}` : '') +
-    (planText ? `\n\n${planText}` : '') +
-    (mcpServers.length > 0 ? pmMcpSection(mcpDirectoryText) : '')
+    (mcpServers.length > 0 ? PM_MCP_PROMPT : '')
 ```
 
 ## Employee system prompt builder
 
 Built-in employee identity and execution/reporting instructions, plus the shared response format. Team and employee prompts are user configuration.
 
-[Source: buildEmployeeSystemPrompt](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/ai/philharmonic/employee-loop.ts#L106)
+[Source: buildEmployeeSystemPrompt](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/ai/philharmonic/employee-loop.ts#L119)
 
 ```typescript
 function buildEmployeeSystemPrompt(agent: Agent, team: Team | null): string {
@@ -102,8 +96,9 @@ function buildEmployeeSystemPrompt(agent: Agent, team: Team | null): string {
   parts.push(
     '\nYou were given a task by the team PM. Use your tools to complete it.',
     'Execute, inspect and verify the work yourself. Never hand the owner a list of commands or clicks you can perform. When finished, report verified outcomes, deliverable paths and any remaining blocker.',
-    'After three unsuccessful attempts at the same goal, stop and call ask_pm with the evidence and what is needed. Do not repeat an unchanged approach.',
-    'If you need a decision, missing information or approval from the PM, call ask_pm with your question. This pauses your task and returns control to the PM; do not guess the answer.',
+    'Resolve ordinary uncertainty yourself. Inspect the workspace and available sources, use existing conventions, and make reasonable, reversible choices within your assignment. When progress stalls, try a different approach and finish any independent work you can.',
+    'Stop a blocked approach when further attempts produce no new evidence. Respect access refusals and report your verified partial result and what made the remaining work impossible.',
+    'Use ask_pm only when a material decision, required permission, or unavailable information prevents further work. Include what you checked, what you completed, and the smallest input you need. Respect the task scope and permission boundaries.',
     RESPONSE_FORMAT_PROMPT
   )
   return parts.join('\n\n')
@@ -114,7 +109,7 @@ function buildEmployeeSystemPrompt(agent: Agent, team: Team | null): string {
 
 Included only when the employee can search or fetch the web.
 
-[Source: WEB_CITATIONS](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/ai/philharmonic/employee-loop.ts#L72)
+[Source: WEB_CITATIONS](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/ai/philharmonic/employee-loop.ts#L85)
 
 <div className="min-w-0 [&_pre]:w-full [&_pre]:min-w-0 [&_pre]:whitespace-pre-wrap [&_code]:whitespace-pre-wrap [&_code]:break-words">
 
@@ -128,13 +123,13 @@ Citing the web: whoever reads your report cannot see your search results, so nev
 
 Conditional MCP discovery guidance.
 
-[Source: mcpServersBlock](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/ai/philharmonic/employee-loop.ts#L102)
+[Source: mcpServersBlock](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/ai/philharmonic/employee-loop.ts#L115)
 
 <div className="min-w-0 [&_pre]:w-full [&_pre]:min-w-0 [&_pre]:whitespace-pre-wrap [&_code]:whitespace-pre-wrap [&_code]:break-words">
 
 ```text
 <mcp_servers>
-These MCP servers are connected. Use list_mcp_tools to see a server's tools and their arguments, then call_mcp_tool to run one — look first, then call; never guess a tool name.
+These MCP servers are connected. Use list_mcp_tools to find tools and pass the exact server and tool name to the same function for its arguments, then call_mcp_tool to run one — look first, then call; never guess a tool name.
 {{directory}}
 </mcp_servers>
 ```
@@ -145,7 +140,7 @@ These MCP servers are connected. Use list_mcp_tools to see a server's tools and 
 
 Continuity guidance around earlier reports. Report bodies are runtime data.
 
-[Source: earlierReportsBlock](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/ai/philharmonic/employee-loop.ts#L84)
+[Source: earlierReportsBlock](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/ai/philharmonic/employee-loop.ts#L97)
 
 ```typescript
 function earlierReportsBlock(
@@ -170,7 +165,7 @@ function earlierReportsBlock(
 
 Conditional wrappers around reviewed lessons and group-local notes.
 
-[Source: memoryBlock](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/ai/philharmonic/employee-loop.ts#L182)
+[Source: memoryBlock](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/ai/philharmonic/employee-loop.ts#L219)
 
 <div className="min-w-0 [&_pre]:w-full [&_pre]:min-w-0 [&_pre]:whitespace-pre-wrap [&_code]:whitespace-pre-wrap [&_code]:break-words">
 
@@ -184,15 +179,13 @@ Conditional wrappers around reviewed lessons and group-local notes.
 
 How workspace, citations, memories, reports, skills and MCP instructions are combined.
 
-[Source: systemPrompt](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/ai/philharmonic/employee-loop.ts#L197)
+[Source: systemPrompt](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/ai/philharmonic/employee-loop.ts#L240)
 
 ```typescript
 const systemPrompt =
     buildEmployeeSystemPrompt(agent, team) +
     workspace.prompt +
     (searches ? WEB_CITATIONS : '') +
-    memoryBlock +
-    reportsBlock +
     skillsContent +
     (tools.some((t) => t.name === TOOL_NAMES.callMcpTool)
       ? mcpServersBlock(mcpDirectory(mcpTools))
@@ -203,7 +196,7 @@ const systemPrompt =
 
 Default working folder and availability rules. Includes the group brief separately.
 
-[Source: groupWorkspace](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/ai/philharmonic/workspace.ts#L9)
+[Source: groupWorkspace](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/ai/philharmonic/workspace.ts#L9)
 
 ```typescript
 async function groupWorkspace(conversationId: string) {
@@ -225,7 +218,7 @@ async function groupWorkspace(conversationId: string) {
 
 Durable owner constraints and precedence of newer owner instructions.
 
-[Source: groupBriefPrompt](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/ai/philharmonic/group-brief.ts#L79)
+[Source: groupBriefPrompt](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/ai/philharmonic/group-brief.ts#L79)
 
 ```typescript
 async function groupBriefPrompt(id: string) {
@@ -239,7 +232,7 @@ async function groupBriefPrompt(id: string) {
 
 The employee instructions, delegated task and brief, followed by RESPONSE_FORMAT_PROMPT. The CLI’s own system/tool/permission prompts are not replaced.
 
-[Source: taskPrompt](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/agents/run-agent-employee.ts#L373)
+[Source: taskPrompt](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/agents/run-agent-employee.ts#L373)
 
 ```typescript
 const taskPrompt = agent.systemPrompt?.trim()
@@ -251,17 +244,21 @@ const taskPrompt = agent.systemPrompt?.trim()
 
 The exact task payload sent to the coding CLI, including the shared writing defaults.
 
-[Source: prompt](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/agents/run-agent-employee.ts#L378)
+[Source: prompt](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/agents/run-agent-employee.ts#L378)
 
 ```typescript
-const prompt = `${taskPrompt}\n\n${RESPONSE_FORMAT_PROMPT}`
+const prompt = [
+        taskPrompt,
+        'Execute and verify the requested work. Inspect the workspace, make reasonable reversible decisions, and try alternatives when an approach fails. Finish any independent work before reporting a blocker. Respect CLI permissions. Report the evidence and the specific input you need if work cannot continue.',
+        RESPONSE_FORMAT_PROMPT
+      ].join('\n\n')
 ```
 
 ## Employee recruitment
 
 Generates an employee specification as JSON.
 
-[Source: SPEC_PROMPT](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/ai/philharmonic/recruit.ts#L17)
+[Source: SPEC_PROMPT](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/ai/philharmonic/recruit.ts#L17)
 
 <div className="min-w-0 [&_pre]:w-full [&_pre]:min-w-0 [&_pre]:whitespace-pre-wrap [&_code]:whitespace-pre-wrap [&_code]:break-words">
 
@@ -278,7 +275,7 @@ Leave "name" empty — it is assigned separately.
 
 The deterministic role prompt when spec generation is unavailable.
 
-[Source: systemPrompt](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/ai/philharmonic/recruit.ts#L147)
+[Source: systemPrompt](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/ai/philharmonic/recruit.ts#L147)
 
 <div className="min-w-0 [&_pre]:w-full [&_pre]:min-w-0 [&_pre]:whitespace-pre-wrap [&_code]:whitespace-pre-wrap [&_code]:break-words">
 
@@ -292,7 +289,7 @@ You are a virtual employee. Your role: {{params.role}}.
 
 Extracts reusable lessons from work the PM has accepted.
 
-[Source: REFLECTION_PROMPT](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/ai/philharmonic/agent-memory.ts#L25)
+[Source: REFLECTION_PROMPT](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/ai/philharmonic/agent-memory.ts#L25)
 
 <div className="min-w-0 [&_pre]:w-full [&_pre]:min-w-0 [&_pre]:whitespace-pre-wrap [&_code]:whitespace-pre-wrap [&_code]:break-words">
 
@@ -309,7 +306,7 @@ Respond only with JSON: {"lessons":[{"title":"short topic","lesson":"actionable 
 
 Task, role, output and prior lessons sent for review. Shown as a builder to retain the exact data envelope.
 
-[Source: reflectOnReviewedTask](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/ai/philharmonic/agent-memory.ts#L48)
+[Source: reflectOnReviewedTask](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/ai/philharmonic/agent-memory.ts#L48)
 
 ```typescript
 async function reflectOnReviewedTask(args: {
@@ -406,7 +403,7 @@ async function reflectOnReviewedTask(args: {
 
 Compresses older group messages into one paragraph.
 
-[Source: SYSTEM_PROMPT](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/ai/philharmonic/lcm/summarize.ts#L12)
+[Source: SYSTEM_PROMPT](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/ai/philharmonic/lcm/summarize.ts#L12)
 
 <div className="min-w-0 [&_pre]:w-full [&_pre]:min-w-0 [&_pre]:whitespace-pre-wrap [&_code]:whitespace-pre-wrap [&_code]:break-words">
 
@@ -428,7 +425,7 @@ Do NOT speculate or restate generic process. Do NOT use lists. Output only the p
 
 Preserves role labels, directed employee mentions and any previous summary.
 
-[Source: formatTranscript](https://github.com/actovia-ai/actovia/blob/main/src/main/lib/ai/philharmonic/lcm/summarize.ts#L77)
+[Source: formatTranscript](https://github.com/actovia-ai/actovia/blob/master/src/main/lib/ai/philharmonic/lcm/summarize.ts#L77)
 
 ```typescript
 function formatTranscript(
@@ -468,7 +465,7 @@ function formatTranscript(
 
 Instructions appended when the owner directs a request to selected active employees, preserving PM coordination and review rules.
 
-[Source: withGroupMentions](https://github.com/actovia-ai/actovia/blob/main/packages/shared/src/types/philharmonic.ts#L293)
+[Source: withGroupMentions](https://github.com/actovia-ai/actovia/blob/master/packages/shared/src/types/philharmonic.ts#L293)
 
 ```typescript
 function withGroupMentions(

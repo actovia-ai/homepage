@@ -29,7 +29,21 @@ Click a stop for its panel — **Overview**, **Reviews**, **Hours**, photos and
 whether it is **Open** now. **Open route in Google Maps** hands the day's route
 to Google Maps, and **Copy day as markdown** copies the plan.
 
-The map uses Google Maps and Places with your own key: add a **Google API Key**
+Select **3D** to open an immersive full-screen map. Use the zoom controls
+and map gestures to explore the terrain, or select the play button to preview the
+day's itinerary. The camera visits the stops in order and the place panel
+follows along. Move the map, change the selected stop or press pause to end
+the tour. Select **2D** to return to the standard map. On iOS, tap the map
+to open the full-screen view with native 3D terrain and the same controls.
+
+Google's photorealistic 3D imagery is available in supported regions and
+uses the Maps JavaScript API's separate 3D map-load billing SKU. The lines
+on the itinerary show the order of stops. **Open route in Google Maps**
+provides navigation.
+
+The desktop map uses Google Maps JavaScript API and Places API (New). Phone
+map rendering uses MapKit, with place information supplied by the host.
+Add a **Google API Key**
 under **Settings → Built-in Tools → Map Itinerary**. [Getting API keys](/docs/api-keys#google-maps-and-places)
 walks through creating one.
 

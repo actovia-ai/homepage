@@ -1,0 +1,138 @@
+---
+title: Memory evaluation
+description: How Actovia measures long-term recall, evidence coverage, and retrieval from past conversations.
+icon: ChartNoAxesCombined
+---
+
+Actovia evaluates memory by asking whether a new chat can answer questions about
+previous conversations. We measure both the accuracy of the answer and whether
+the relevant evidence was available to the model. The results below were
+recorded on development builds on December 16–19, 2026.
+
+## Benchmark and method
+
+We use [LongMemEval](https://github.com/xiaowu0162/LongMemEval), an ICLR 2025
+benchmark that covers retrieving past facts and replies, preferences, knowledge
+updates, time, reasoning across sessions, and abstaining when information is
+missing. Our tests use the
+[cleaned LongMemEval-S dataset](https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned)
+at revision `98d7416`.
+
+The end-to-end diagnostic sample has 16 questions, including 12 answerable
+questions (two from each of the six question types) and four unanswerable
+questions. Each question starts with an empty, isolated PGlite memory database.
+We replay six historical conversations in chronological order, including the
+annotated evidence sessions, and then ask the question in a new chat. The
+answer model sees the selected memories and the question date. Reference
+answers and evidence annotations are kept on the evaluation side.
+
+A local Qwen3 8B model grades the answers following the
+[benchmark's evaluation procedure](https://github.com/xiaowu0162/LongMemEval/blob/main/src/evaluation/evaluate_qa.py).
+We retain the automatic judgment and review answers against the reference and
+retrieved evidence. Scores below include those manual corrections.
+
+## End-to-end results
+
+| Metric                            | Initial diagnostic, Gemini 3.1 Flash-Lite | Revised memory pipeline, Gemini 3.5 Flash-Lite |
+| --------------------------------- | ----------------------------------------: | ---------------------------------------------: |
+| Answerable questions              |                                3/12 (25%) |                                     6/12 (50%) |
+| Correct abstentions               |                                 3/4 (75%) |                                     4/4 (100%) |
+| Sufficient evidence stored        |                                         — |                                   8/12 (66.7%) |
+| Sufficient evidence in candidates |                                         — |                                   8/12 (66.7%) |
+| Sufficient evidence selected      |                                         — |                                   7/12 (58.3%) |
+
+The two runs used the same question IDs and history size. They used different
+Gemini models, and the exact distractor sessions from the initial run were
+unavailable. The comparison is descriptive. It cannot isolate the effect of the
+memory implementation, and these 16 questions are a small diagnostic sample of
+the 500-question benchmark.
+
+The revised run found four answerable questions for which stored summaries
+still lacked sufficient evidence. Another question had all the evidence in the
+candidate set, but its final three-memory selection omitted one event. We use
+these distinctions to diagnose writing, retrieval, and answering failures.
+
+## Retrieval-only baseline
+
+We also ranked the original session histories for all 470 answerable questions
+using a local retrieval baseline. This test measures how far retrieval can get
+when the original conversations are available. It runs without the memory
+writing and answer generation stages.
+
+| Metric                                         | Top 3 sessions | Top 8 sessions |
+| ---------------------------------------------- | -------------: | -------------: |
+| Recall                                         |          75.1% |          88.9% |
+| Questions with all evidence sessions retrieved |        299/470 |        386/470 |
+| nDCG                                           |          0.739 |          0.794 |
+
+These retrieval results concern annotated evidence sessions. The end-to-end
+accuracy above measures whether the final answer is correct.
+
+## Cross-conversation recall
+
+The December 19 development build links each captured memory to its source
+conversation and, when available, the exact message. For a request for precise
+historical details, Actovia searches the locally stored original chat text and
+can read a linked message directly. The model can refine the search if it needs
+more evidence.
+
+To evaluate this change, we reused the saved Gemini 3.5 memory snapshots and ran
+local Qwen3 8B with the original conversations available to the history search
+tool. No memory-writing model calls were needed.
+
+| Focused regression                          | Complete history | Result                                                                                                  |
+| ------------------------------------------- | ---------------: | ------------------------------------------------------------------------------------------------------- |
+| Price difference between two pairs of boots |      51 sessions | Correct, $750                                                                                           |
+| A clue from an earlier interactive story    |      47 sessions | Correct, LIV                                                                                            |
+| Order of two events when one is unconfirmed |      50 sessions | Incorrect on the first full-history run; correct abstention after a focused prompt adjustment and retry |
+
+All three cases passed the shorter six-session replay with automatic history
+lookup. The complete-history run processed 148 sessions with three memory
+filter requests, three answering requests, and three local history searches.
+The six model requests used 16,287 input and 2,439 output tokens, excluding the
+local judge. The unanswerable case was rerun separately.
+
+These are targeted regression results selected from the earlier failures and
+abstention tests. A uniform rerun of the final pipeline on the full 16-question
+sample remains to be completed.
+
+## Running the evaluation
+
+The development evaluation runner lives in `tests/evaluation/` in the
+[desktop repository](https://github.com/actovia-ai/actovia). From a checkout
+containing the runner, download the pinned public dataset:
+
+```sh
+curl -fL 'https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/98d7416/longmemeval_s_cleaned.json' \
+  -o /tmp/longmemeval_s_cleaned.json
+shasum -a 256 /tmp/longmemeval_s_cleaned.json
+```
+
+The expected SHA-256 is
+`d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442`.
+
+Set `GEMINI_API_KEY` in your environment for the Gemini run, and start an Ollama
+server with `qwen3:8b` available for local grading. The opt-in runner uses fixed
+question IDs and a deterministic history selection seed.
+
+```sh
+ACTOVIA_EVAL_DATASET=/tmp/longmemeval_s_cleaned.json \
+ACTOVIA_EVAL_MODEL=gemini-3.5-flash-lite \
+ACTOVIA_EVAL_OUTPUT=/tmp/actovia-memory-16.jsonl \
+node_modules/.bin/vitest run --config tests/evaluation/vitest.config.ts
+```
+
+Set `ACTOVIA_EVAL_IDS` to a comma-separated list of question IDs to evaluate a
+subset, `ACTOVIA_EVAL_FULL=1` to use complete histories, and
+`ACTOVIA_EVAL_CHAT_HISTORY=1` to enable original-message retrieval during the
+answer. `ACTOVIA_EVAL_REPLAY_SNAPSHOT` restores previously saved memories for
+focused read-and-answer tests. The runner records model IDs, source code and
+dataset fingerprints, session IDs, evidence, answers, judgments, and usage in
+JSONL output, allowing an interrupted run to resume with the same manifest.
+
+A complete 500-question end-to-end replay remains outstanding. The cleaned
+LongMemEval-S file contains 23,867 historical sessions. With one write request
+per session and a five-second minimum request interval, writes alone would take
+at least 33 hours. The shorter diagnostic runs and targeted full-history
+replays let us investigate specific failures with considerably fewer model
+requests.

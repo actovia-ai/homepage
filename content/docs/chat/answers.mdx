@@ -87,6 +87,13 @@ the iPhone.
   caption="A questionnaire at the end of an answer: question 1 of 2 with options, Other…, and Previous / Skip / Next."
 />
 
+## Suggested follow-ups
+
+When useful, a completed answer offers up to three suggested next actions.
+Select a suggestion beneath the latest reply to send it as your next message.
+A suggestion with a calendar icon starts a request to schedule the task,
+including any clarification needed before it is created.
+
 ## Rich answers
 
 A few kinds of content are drawn rather than written out:
@@ -111,13 +118,36 @@ A few kinds of content are drawn rather than written out:
 ## Interactive UI
 
 Compatible desktop, Web and iOS builds can show interactive
-components directly in an answer. Try asking for a budget estimate with
+components directly in an answer. Under **Settings → Personality →
+Interactive UI**, choose **Auto**, **More**, **Less** or **Off** to control
+how often they appear. Try asking for a budget estimate with
 adjustable inputs, a short scored practice quiz, or a diagram of how a
 process branches. The assistant can put several components alongside regular
 text and place images and videos from its own search where they are relevant.
 It can also compose display-only layouts such as an itinerary with departure
 and arrival columns. On iOS, diagrams fit the chat column and can be opened
 at a larger size.
+
+Bar and line charts can compare several series in the same unit, such as
+planned versus actual training distance. Charts can use the slider values in
+the same block and include exact numbers beside the plot.
+
+Interactive layouts can include dropdown menus, expandable details,
+toggleable diagram layers and annotated mockups. V8 adds radio groups,
+data-driven lists, progress bars and evidence status indicators.
+For example, a retrieval playground can let you choose an indexing strategy,
+a date range and a result limit, then update the ranked matches and evidence
+coverage using the data embedded in the reply. These controls operate locally
+on the embedded dataset. Use **Reset** to restore the default inputs.
+
+<Screenshot
+  id="chat-interactive-retrieval"
+  platform="desktop"
+  theme="light"
+  layout="content"
+  src="/docs/shots/chat-interactive-retrieval.png"
+  caption="A V8 retrieval playground with radio and dropdown controls, ranked results, similarity bars and evidence coverage, using illustrative data."
+/>
 
 Sliders calculate their outputs in the client. A quiz reveals its score and
 explanations when you submit and can be reset and tried again. These actions

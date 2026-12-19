@@ -23,8 +23,9 @@ the sidebar and choose **Philharmonic** (and back the same way).
 **+ New group**, then describe what you need in the composer (**Message**
 followed by the group's name). The PM
 analyses it, recruits the employees it needs from your workforce, writes a
-plan and delegates. The plan shows as a card with each step's status, and the
-**Members** panel lists who is working on what (**busy** / **idle**). When the
+plan and delegates. The plan shows as a card with each step’s status, and the
+**Members** panel lists who is working on what (**busy** / **idle**).
+Open the activity row to follow an employee’s tool calls and their results. When the
 PM needs something from you it asks in the transcript, and you **Reply to PM…**.
 
 Each group has its own working folder for the files its members make. A group
@@ -84,6 +85,14 @@ The file lives in `~/.actovia/groups/<group-id>/AGENTS.md`. It belongs to the
 group, separately from the `AGENTS.md` or `CLAUDE.md` in a folder you bind to it.
 Use it for requirements and decisions that should survive context compaction;
 keep routine progress updates in the conversation.
+
+## Longer-running tasks
+
+The PM and model-based employees can continue making productive tool calls
+while an execution is progressing. Repeated failures or unchanged observations
+trigger a progress check and can stop a stalled turn. **Repeated failure
+limit** in the Philharmonic settings controls this behavior (default 3). The
+PM can revise the plan or report what remains blocked.
 
 ## Decision process
 

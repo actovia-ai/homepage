@@ -10,16 +10,24 @@ Servers**, then switch each one on or off.
 
 ## Adding a server
 
-**Add Server** opens the form. Choose a **Transport**:
+**Settings → MCP Servers** has a searchable directory of suggested servers,
+organised by category. Choose a recommendation to review its setup guide or
+configuration, then follow the authentication steps if needed. Use **Add
+custom server** to register a different server. Choose a **Transport**:
 
 - **Stdio (Local Command)** — a program on this computer: a **Command**, its
   **Args** (one per row) and optional **Environment variables**.
-- **Streamable HTTP (Remote)** or **SSE (Remote Legacy)** — a **URL**, with
+- **Streamable HTTP (Remote)** — a **URL**, with
   optional **Headers** such as `{"Authorization":"Bearer …"}`.
 
+For existing legacy SSE servers, obtain a Streamable HTTP endpoint from the
+provider and update the configuration.
+
 Give it a **Name**, optionally a **Description** and **Extra Config**, and
-**Register**. A new server starts switched off; switch it on and its tools are
-offered in chat. The page's summary says how many tools from how many servers
+**Register**. Switch a server on to make its tools available in chat. Remote
+servers that support OAuth have an **Authorize** action that opens your
+browser for approval. You can also choose a brand logo or use the favicon
+from a public website for the server’s appearance. The page's summary says how many tools from how many servers
 are active, and each server card can **Show tools**. The **JSON** tab shows the
 whole configuration, read-only.
 

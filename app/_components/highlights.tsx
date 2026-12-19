@@ -17,7 +17,9 @@ const LANGUAGES = [
   'Italiano',
   '日本語',
   '한국어',
-  'Português',
+  'Português (Brasil)',
+  'Русский',
+  '简体中文',
   '繁體中文（香港）',
   '繁體中文（台灣）'
 ]
@@ -40,7 +42,7 @@ export function Highlights() {
           <Cell
             span="md:col-span-6 lg:col-span-7"
             title="It builds things you can use."
-            body="Ask for a chart, a calculator or a small web app and it opens beside the chat, running in a sandbox that cannot reach your data."
+            body="Ask for an interactive chart, a calculator or a quiz right in the answer. Small web apps run as isolated artifacts."
           >
             <div className="mt-10 -mr-8 -mb-10 sm:-mr-12 sm:-mb-12">
               <Shot spec={SHOTS.artifacts} />
@@ -69,7 +71,7 @@ export function Highlights() {
           <Cell
             span="md:col-span-3 lg:col-span-4"
             title="It remembers you."
-            body="Your preferences, projects and the people you mention become a short profile it reads before it answers."
+            body="Your preferences, projects and past decisions become concise memories. It can look up the original chat when you need the details."
           >
             <div className="mt-8 flex flex-wrap items-center gap-2 text-sm">
               <ul className="flex flex-wrap gap-2">
@@ -139,7 +141,7 @@ export function Highlights() {
           <Cell
             span="md:col-span-3 lg:col-span-4"
             title="In your language."
-            body="The whole app in ten languages."
+            body="The whole app in twelve languages."
           >
             <ul className="text-graphite mt-6 flex flex-wrap gap-x-4 gap-y-1.5 text-[0.9375rem]">
               {LANGUAGES.map((l) => (

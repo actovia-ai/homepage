@@ -1,4 +1,10 @@
 {
   "title": "Memory & knowledge",
-  "pages": ["index", "personality", "long-conversations", "knowledge-base"]
+  "pages": [
+    "index",
+    "evaluation",
+    "personality",
+    "long-conversations",
+    "knowledge-base"
+  ]
 }

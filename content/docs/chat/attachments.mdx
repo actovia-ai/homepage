@@ -1,6 +1,6 @@
 ---
-title: Pictures, voice & quotes
-description: Attach pictures, dictate a message, and ask about a passage you selected.
+title: Attachments, voice & quotes
+description: Attach pictures, documents, audio and video, dictate a message, and ask about a selected passage.
 icon: Paperclip
 ---
 
@@ -25,6 +25,20 @@ for **Save Image As…** and **Copy Image**.
   src="/docs/shots/chat-attachments.png"
   caption="Composer with two picture previews above the field, and the sent message showing them over the user's bubble with the answer describing them."
 />
+
+## Documents, audio and video
+
+On the desktop and Web, **Attach files** also accepts PDF, plain text,
+Markdown, CSV, JSON and supported audio and video files. Each non-image file
+can be up to 20 MiB, with up to four non-image attachments per message.
+
+- PDFs provide extracted text from the first 24 pages. Text attachments
+  provide up to 24,000 characters.
+- Audio files (including MP3, M4A and WAV) are transcribed using your OpenAI
+  speech-to-text settings.
+- Videos (including MP4, MOV and WebM) are represented by up to six sampled
+  visual frames. The model needs image support. The video’s audio track is
+  outside the visual analysis.
 
 ## Ask about a passage
 
@@ -54,8 +68,14 @@ the **Speech to Text Model**, **Text to Speech Model**, **Text to Speech Voice**
 
 ## Large files through S3
 
-By default pictures travel inside the request. If you work with many or large
-files, **Settings → AWS S3** lets Actovia upload them to a bucket of yours and
-send a link instead. The page lists what the bucket needs (public read, CORS,
-the IAM permissions) before you fill in **Region**, **Bucket**, **Access Key ID**
-and **Secret Access Key**.
+Chat attachments are prepared by the client and host for the model. S3 is
+an optional, separate object-storage integration in **Settings → Object Storage**.
+Configure a private bucket with its **Region**, **Bucket**, **Access Key ID**
+and **Secret Access Key**, and an endpoint for compatible storage services if
+needed. Leave the endpoint blank for AWS S3. For Cloudflare R2, use the S3
+API endpoint and region `auto`. For Alibaba Cloud OSS, use the S3-compatible
+endpoint with virtual-hosted addressing. The storage routes use signed upload
+and download URLs with expiry
+times of 15 minutes and one hour respectively. Grant the integration access
+to the required objects and configure CORS if a browser uploads directly
+using a signed URL.

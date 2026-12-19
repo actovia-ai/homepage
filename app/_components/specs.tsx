@@ -7,12 +7,12 @@ const SPECS: { label: string; value: React.ReactNode }[] = [
   {
     label: 'Models',
     value:
-      'OpenAI, Anthropic, Google Gemini, xAI and Azure OpenAI with your own keys; local models through Ollama'
+      'OpenAI, Anthropic, Google Gemini, xAI, Azure OpenAI and Amazon Bedrock with your own keys; local models through Ollama'
   },
   {
     label: 'Built-in tools',
     value:
-      'Web search, web fetch, Deep Research, knowledge base search, read, write and edit files, find files, grep, list directories, terminal, artifacts, image generation, map itineraries, weather, memory updates, Computer Use (macOS, experimental), and context recall, expand, describe and search'
+      'Web search, web fetch, Deep Research, knowledge base search, read, write and edit files, find files, grep, list directories, terminal, artifacts, image generation, 3D map itineraries, weather, memory updates, original chat-history search, Computer & Browser Use (experimental), and context recall, expand, describe and search'
   },
   {
     label: 'Extensions',
@@ -26,7 +26,7 @@ const SPECS: { label: string; value: React.ReactNode }[] = [
   {
     label: 'Storage',
     value:
-      'Embedded PostgreSQL with vector search, on your machine. Optional: a LightRAG server for the knowledge base, S3 for uploads'
+      'Embedded PostgreSQL with vector search, on your machine. Optional: a LightRAG server for the knowledge base, private S3-compatible object storage'
   },
   {
     label: 'Security',
@@ -47,7 +47,7 @@ const SPECS: { label: string; value: React.ReactNode }[] = [
   {
     label: 'Languages',
     value:
-      'English, Deutsch, Español, Français, Italiano, 日本語, 한국어, Português (Brasil), 繁體中文（香港）, 繁體中文（台灣）'
+      'English, Deutsch, Español, Français, Italiano, 日本語, 한국어, Português (Brasil), Русский, 简体中文, 繁體中文（香港）, 繁體中文（台灣）'
   },
   { label: 'License', value: 'MIT, open source' }
 ]

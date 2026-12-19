@@ -1,6 +1,6 @@
 ---
 title: Computer & Browser Use
-description: Let the AI operate allowlisted desktop apps or a separate automated browser on your computer.
+description: Let the AI operate running desktop apps or a separate automated browser on your computer.
 icon: MousePointer2
 ---
 
@@ -25,7 +25,7 @@ These host settings are not exposed in a paired browser terminal.
   platform="desktop"
   layout="content"
   src="/docs/shots/settings-computer-use.png"
-  caption="The current Computer & Browser Use settings, with example Notes and Calendar access, separate desktop and browser limits, and the browser window hidden."
+  caption="Computer & Browser Use settings, with desktop and browser switches and the browser window hidden."
 />
 
 ## Desktop automation
@@ -34,12 +34,9 @@ Computer Use is **off by default**. To enable it:
 
 1. Open the apps you want the AI to work in.
 2. Turn on **Enable Computer Use**.
-3. Add those apps under **Allowlisted apps**. The picker lists running apps,
-   not every installed app. An app must still be running when the AI uses it.
-4. Set **Max steps** if needed. The default is **25** observations and actions
-   per agent run; the allowed range is 1–100.
 
-Only allowlisted targets are accepted, and Actovia cannot target itself.
+The tool targets a running app by its exact name or bundle identifier, and
+Actovia excludes itself from desktop automation.
 The engine reads the app's accessibility tree and acts on the controls it
 finds. Actovia uses its headless mode: actions do not move your pointer or
 take focus. This replaces the earlier screenshot-and-mouse loop; there is no
@@ -71,13 +68,12 @@ if a permission error remains.
 
 Browser Use operates a **separate browser session on the host computer**.
 It does not attach to your normal browser, inherit its tabs or reuse its
-signed-in cookies. Desktop app allowlists do not apply to this session.
+signed-in cookies.
 
-| Setting                 | Default | What it changes                                                                                     |
-| ----------------------- | ------- | --------------------------------------------------------------------------------------------------- |
-| Enable Browser Use      | On      | Allows browser actions. Turning it off blocks the next action; an existing session can still close. |
-| Show browser window     | Off     | Shows the automated browser so you can follow it. Changes apply to new sessions.                    |
-| Browser actions per run | 100     | Limits browser calls in one agent run (1–500). Closing remains possible after the limit.            |
+| Setting             | Default | What it changes                                                                                     |
+| ------------------- | ------- | --------------------------------------------------------------------------------------------------- |
+| Enable Browser Use  | On      | Allows browser actions. Turning it off blocks the next action; an existing session can still close. |
+| Show browser window | Off     | Shows the automated browser so you can follow it. Changes apply to new sessions.                    |
 
 Ask for a concrete website task, such as “Open the project documentation and
 find the installation requirements.” The model navigates, inspects the page,
@@ -97,10 +93,7 @@ result, including failures. The current engine reports structured controls
 and action results, rather than the old per-step screenshot card.
 
 Use the conversation's **Stop** control to cancel a run, or the host's
-**⌥⇧⎋** shortcut to interrupt active automation calls. If a step budget is
-reached, the model should report what remains instead of silently continuing
-through another route. Allowlist and enable switches are checked again on
-subsequent actions.
+**⌥⇧⎋** shortcut to interrupt active automation calls. Enable switches are checked again on subsequent actions.
 
 ## Three browser features, three purposes
 

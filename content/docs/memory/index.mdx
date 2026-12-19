@@ -4,26 +4,30 @@ description: What Actovia remembers about you, how it uses it, and how to correc
 icon: Brain
 ---
 
-The more you talk to Actovia, the better it knows you. It keeps a short,
-tidy memory of lasting things — your setup, your projects, the people you
-mention, preferences that hold — and brings the relevant bits into a chat when
-they help. Everything stays on your computer.
+The more you talk to Actovia, the better it knows you. It keeps concise entries about your setup, projects, people and preferences,
+as well as meaningful past events and answers you may want to revisit.
+Actovia brings relevant entries into a chat and can retrieve the original
+messages for details. Your stored memory and chat history live on your
+computer.
 
 ## How memories are kept
 
 Memory is organised by subject: one entry per topic or person, each with a
-title, a one-line summary and a few details. Entries are grouped as **You**,
-**Topics** and **People**.
+title, a one-line summary and a few details. Persistent personalization is organised around you, topics and people.
+Historical entries also capture useful prior events and answers, with links
+to the supporting conversation and messages.
 
 - **As you say it.** State a lasting fact ("I've switched to Linux") and the
   model updates its memory right then. A strip at the foot of the answer says
   **Memory updated · Linux setup**; open it to see the entry before and after,
   and **Undo** if it got it wrong.
 - **After a conversation.** With **Capture memories** on, Actovia reads each
-  finished conversation and folds what is worth keeping into your memory —
-  updating an entry it already has rather than adding a duplicate, correcting
-  one that has changed, and switching off one that no longer holds.
-- One-off details ("I watched a film yesterday") are not kept.
+  finished conversation and folds useful facts and historical evidence into
+  memory, updating existing entries, correcting changed facts and disabling
+  obsolete ones.
+- Specific events, dates, amounts, decisions and ordered answers can be kept
+  when they are worth recalling later. Transient filler, credentials and
+  highly sensitive details are excluded from automatic capture.
 
 <Screenshot
   id="chat-memory-updated"
@@ -49,22 +53,58 @@ in for you and Actovia updates the entry.
   caption="The memories a run used, opened into their card: each entry with its details and a “Wrong?” link."
 />
 
+## Recall original conversations
+
+A memory entry is a compact summary. For exact wording, dates, quantities,
+chronology or an item in an earlier list, Actovia can search your original
+chat history and follow the internal conversation and message references.
+The assistant can cite the conversation title in its answer. If the available
+evidence is incomplete, it should say what it can confirm. See
+[Across chats](/docs/memory/long-conversations#across-chats).
+
+## Deleting a chat with memories
+
+When deleting a conversation, the confirmation shows how many memories are
+linked to it. Choose one of the options on the desktop or iPhone:
+
+- **Keep memories** (the default) deletes the conversation and its source
+  links while preserving the saved memory entries. The original messages
+  from that chat are no longer available for recall.
+- **Delete linked memories** deletes the conversation and the linked entries.
+  If an entry also has links to other chats, the dialog tells you how many
+  shared entries will be deleted.
+
+<Screenshot
+  id="chat-linked-memory-deletion"
+  platform="desktop"
+  theme="light"
+  layout="content"
+  src="/docs/shots/chat-linked-memory-deletion.png"
+  caption="The delete confirmation for a chat with two linked memories, showing the warning after Delete linked memories is selected."
+/>
+
 ## Settings → Memory
 
 - **Capture memories** and **Use memory in chats** switch the two halves on
   and off.
-- **Stored memories** lists every entry. Open one to edit its title, summary and
+- **Stored memories → Manage** lists every entry. Open one to edit its title, summary and
   details, **Disable** it, or delete it. Entries the background pass switched
   off wait under **Disabled**, where **Restore** brings them back.
-- The box at the foot takes plain instructions: "Tell the assistant what to
+- The instruction box in the memory manager takes plain instructions: "Tell the assistant what to
   remember…", or "change my editor to Zed", "forget the Berlin trip".
 
 <Screenshot
   id="settings-memory"
   platform="desktop"
   theme="light"
+  layout="content"
   src="/docs/shots/settings-memory.png"
-  caption="Settings → Memory: the two switches, the long-conversation settings, and the stored memories."
+  caption="Settings → Memory: capture and recall, the memory manager, and the updated 40% compaction default."
 />
 
 The same page holds the settings for [long conversations](/docs/memory/long-conversations).
+
+## How we evaluate memory
+
+Our [memory evaluation](/docs/memory/evaluation) reports end-to-end recall,
+evidence coverage, and focused tests of original chat-history retrieval.
