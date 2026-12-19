@@ -16,7 +16,8 @@ configuration, then follow the authentication steps if needed. Use **Add
 custom server** to register a different server. Choose a **Transport**:
 
 - **Stdio (Local Command)** — a program on this computer: a **Command**, its
-  **Args** (one per row) and optional **Environment variables**.
+  **Args** (one per row) and optional **Environment variables**, entered as a
+  JSON object of string values such as `{"API_KEY":"…"}` in the code editor.
 - **Streamable HTTP (Remote)** — a **URL**, with
   optional **Headers** such as `{"Authorization":"Bearer …"}`.
 
@@ -26,9 +27,10 @@ provider and update the configuration.
 Give it a **Name**, optionally a **Description** and **Extra Config**, and
 **Register**. Switch a server on to make its tools available in chat. Remote
 servers that support OAuth have an **Authorize** action that opens your
-browser for approval. You can also choose a brand logo or use the favicon
-from a public website for the server’s appearance. The installed list shows
-the active server and tool counts, connection type, and authorization status.
+browser for approval. Actovia detects logos for known services automatically.
+To set a custom logo, enter a public website in the **Logo** section.
+The installed list shows the active server and tool counts, connection type,
+and authorization status.
 Select a server’s tool count to expand its tool descriptions. The switch and
 edit action sit on the right, and the more-actions menu contains Sign out
 for authorized servers and Delete server. **Preview JSON** opens a read-only
