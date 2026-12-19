@@ -11,7 +11,8 @@ card: the conditions now, the day's temperature curve and the next three days.
 **Details** opens it in place to the readings — **Feels like**, **Humidity**,
 **Precip**, **Wind**, **UV Index**, **Visibility**, **Pressure**, **Sunrise**,
 **Sunset** — and the week as rows. Weather comes from Open-Meteo and needs no
-key.
+key. You can ask in your own language. The assistant supplies an English or
+romanized place name to the weather tool.
 
 <Screenshot
   id="tool-weather"
@@ -34,7 +35,8 @@ and map gestures to explore the terrain, or select the play button to preview th
 day's itinerary. The camera visits the stops in order and the place panel
 follows along. Move the map, change the selected stop or press pause to end
 the tour. Select **2D** to return to the standard map. On iOS, tap the map
-to open the full-screen view with native 3D terrain and the same controls.
+to open the full-screen view with native 3D terrain, blue route lines and
+compact numbered stops. The location-arrow control frames the day’s stops.
 
 Google's photorealistic 3D imagery is available in supported regions and
 uses the Maps JavaScript API's separate 3D map-load billing SKU. The lines
@@ -43,6 +45,8 @@ provides navigation.
 
 The desktop map uses Google Maps JavaScript API and Places API (New). Phone
 map rendering uses MapKit, with place information supplied by the host.
+When Places returns a nearby, valid match, Actovia uses its resolved
+coordinates for new itineraries.
 Add a **Google API Key**
 under **Settings → Built-in Tools → Map Itinerary**. [Getting API keys](/docs/api-keys#google-maps-and-places)
 walks through creating one.
