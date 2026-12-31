@@ -1,3 +1,10 @@
+# [1.10.0](https://github.com/actovia-ai/homepage/compare/v1.9.0...v1.10.0) (2026-12-31)
+
+
+### Features
+
+* bring iPhone and Android downloads into one mobile section ([8f34fa3](https://github.com/actovia-ai/homepage/commit/8f34fa39dea5d8ae10af3300c1395a29e768a7be))
+
 # [1.9.0](https://github.com/actovia-ai/homepage/compare/v1.8.0...v1.9.0) (2026-11-22)
 
 
