@@ -2,7 +2,7 @@ const SPECS: { label: string; value: React.ReactNode }[] = [
   {
     label: 'Platforms',
     value:
-      'macOS on Apple silicon, Windows (64-bit), Linux (x86-64, .deb and .rpm); Actovia for iPhone as a paired remote'
+      'macOS on Apple silicon, Windows (64-bit), Linux (x86-64, .deb and .rpm). Pair an iPhone or an Android device running Android 11 or later'
   },
   {
     label: 'Models',

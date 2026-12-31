@@ -44,11 +44,11 @@ export const metadata: Metadata = {
   title:
     'Actovia — the AI assistant that runs on your computer and answers your phone',
   description:
-    'A personal AI assistant that lives on your computer: chat for quick answers, Philharmonic agent teams for the big jobs, every model with your own keys, your data kept local, and your iPhone as the remote.',
+    'A personal AI assistant that lives on your computer: chat for quick answers, Philharmonic agent teams for the big jobs, every model with your own keys, your data kept local, and your iPhone or Android phone as the remote.',
   alternates: { canonical: '/' },
   openGraph: openGraph(
     'Actovia — the AI assistant that runs on your computer',
-    'Chat, agent teams and every model with your own keys, on your own computer, with your iPhone as the remote.',
+    'Chat, agent teams and every model with your own keys, on your own computer, with your iPhone or Android phone as the remote.',
     '/'
   ),
   twitter: { card: 'summary_large_image', creator: '@YanceyOfficial' }

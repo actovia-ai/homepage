@@ -4,19 +4,20 @@ import { ArrowRight, ChevronDown } from 'lucide-react'
 import Link from 'next/link'
 import { useId, useState } from 'react'
 
-import { AppStoreBadge } from '@/app/_components/app-store-badge'
+import { MobileDownloads } from '@/app/_components/mobile-downloads'
 import { Terminal, Token } from '@/app/_components/terminal'
 import type {
   DownloadArchitecture,
   DownloadPlatform
 } from '@/app/_lib/platform'
 import type { Downloads } from '@/app/_lib/release'
-import { APP_STORE_URL, RELEASES_URL } from '@/app/_lib/release'
+import { RELEASES_URL } from '@/app/_lib/release'
 import { useDetectedArchitecture } from '@/app/_lib/use-detected-architecture'
 import { useDetectedPlatform } from '@/app/_lib/use-detected-platform'
 import { cn } from '@/lib/utils'
 
-type Platform = DownloadPlatform | 'cli'
+type Platform =
+  Exclude<DownloadPlatform, 'android' | 'iphone'> | 'mobile' | 'cli'
 
 /**
  * The close: what to do, in order. The first step is open, with a tab per
@@ -25,7 +26,9 @@ type Platform = DownloadPlatform | 'cli'
 export function Download({ downloads }: { downloads: Downloads }) {
   const detected = useDetectedPlatform()
   const [selected, setPlatform] = useState<Platform | null>(null)
-  const platform = selected ?? detected
+  const platform =
+    selected ??
+    (detected === 'android' || detected === 'iphone' ? 'mobile' : detected)
   const detectedArchitecture = useDetectedArchitecture()
   const [selectedArchitecture, setArchitecture] =
     useState<DownloadArchitecture | null>(null)
@@ -42,7 +45,7 @@ export function Download({ downloads }: { downloads: Downloads }) {
     { id: 'windows', label: 'Windows' },
     { id: 'linux', label: 'Linux' },
     { id: 'cli', label: 'CLI' },
-    { id: 'iphone', label: 'iPhone' }
+    { id: 'mobile', label: 'iPhone & Android' }
   ]
 
   return (
@@ -52,8 +55,8 @@ export function Download({ downloads }: { downloads: Downloads }) {
           <h2 className="type-headline">Get Actovia.</h2>
           <p className="type-lede text-graphite mt-6 max-w-[34ch]">
             Free and open source, with no account to make.
-            {version ? ` Version ${version}.` : ''} Download it, add a model,
-            and ask it something.
+            {version ? ` Desktop version ${version}.` : ''} Download it, add a
+            model, and ask it something.
           </p>
           <a
             href={RELEASES_URL}
@@ -67,14 +70,12 @@ export function Download({ downloads }: { downloads: Downloads }) {
           >
             Code signing policy
           </Link>
-          <a
-            href={APP_STORE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-ink mt-4 inline-block underline decoration-[color:var(--color-hairline)] underline-offset-[0.3em] hover:decoration-current"
+          <Link
+            href="/docs/installation#mobile-apps"
+            className="text-ink mt-4 block w-fit underline decoration-[color:var(--color-hairline)] underline-offset-[0.3em] hover:decoration-current"
           >
-            Get Actovia for iPhone on the App Store
-          </a>
+            Get Actovia for iPhone &amp; Android
+          </Link>
         </div>
 
         <ol className="lg:col-span-7">
@@ -194,21 +195,30 @@ export function Download({ downloads }: { downloads: Downloads }) {
                     />
                   </>
                 )}
-                {platform === 'iphone' && (
+                {platform === 'mobile' && (
                   <>
-                    <p className="text-graphite max-w-[56ch] font-light">
-                      Actovia for iPhone is now on the App Store. It pairs with
-                      the Mac app, which works on its own.
+                    <p className="text-graphite mb-5 max-w-[56ch] font-light">
+                      Install the iPhone app from the App Store or the APK from
+                      GitHub for Android 11 or later. Pair your phone with
+                      Actovia on your computer.
                     </p>
-                    <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-                      <AppStoreBadge />
+                    <MobileDownloads />
+                    <p className="text-graphite mt-4 text-sm">
+                      Pairing guides for{' '}
                       <Link
                         href="/docs/iphone"
-                        className="text-graphite hover:text-ink text-sm underline"
+                        className="hover:text-ink underline"
                       >
-                        What the iPhone app does
+                        iPhone
+                      </Link>{' '}
+                      and{' '}
+                      <Link
+                        href="/docs/android"
+                        className="hover:text-ink underline"
+                      >
+                        Android
                       </Link>
-                    </div>
+                    </p>
                   </>
                 )}
                 {platform === 'cli' && (
@@ -242,11 +252,11 @@ export function Download({ downloads }: { downloads: Downloads }) {
             </Disclosure>
           </li>
           <li className="border-hairline border-b">
-            <Disclosure n={3} title="Pair your iPhone">
+            <Disclosure n={3} title="Pair your phone">
               In Settings → Integrations → Devices, start pairing and scan the
-              QR code with Actovia for iPhone. It works on your own network, and
-              the phone verifies the computer before it sends anything. Away
-              from home, put both on one{' '}
+              QR code with the iPhone or Android app. It works on your own
+              network, and the phone verifies the computer before it sends
+              anything. Away from home, put both on one{' '}
               <a
                 href="https://tailscale.com"
                 className="text-ink decoration-hairline hover:decoration-ink underline underline-offset-4"

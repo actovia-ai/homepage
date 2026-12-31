@@ -7,7 +7,7 @@ const COLUMNS = [
     links: [
       { label: 'Features', href: '/#features' },
       { label: 'How it works', href: '/#run' },
-      { label: 'Actovia for iPhone', href: '/#iphone' },
+      { label: 'iPhone & Android', href: '/#iphone' },
       { label: 'Privacy policy', href: '/privacy' },
       { label: 'Terms of use', href: '/terms' },
       { label: 'Tech specs', href: '/#specs' },

@@ -1,6 +1,6 @@
 # Actovia website and documentation
 
-[actovia.yancey.app](https://actovia.yancey.app) is the product homepage and Fumadocs user guide for the [desktop app](https://github.com/actovia-ai/actovia), [native iOS companion](https://apps.apple.com/app/actovia/id6824829679) and [CLI](https://github.com/actovia-ai/cli).
+[actovia.yancey.app](https://actovia.yancey.app) is the product homepage and Fumadocs user guide for the [desktop app](https://github.com/actovia-ai/actovia), [native iOS companion](https://apps.apple.com/app/actovia/id6824829679), [Android APK](https://github.com/actovia-ai/android/releases/latest/download/Actovia.apk) and [CLI](https://github.com/actovia-ai/cli).
 
 The homepage includes platform downloads, the product gallery, use cases, Philharmonic, Health and a scroll-linked iPhone Duo fold. The compact navigation bar links to sections; the logo returns to the page top. The official App Store badge and all iOS links use a region-neutral App Store URL.
 

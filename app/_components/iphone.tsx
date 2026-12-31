@@ -1,3 +1,4 @@
+import { MobileDownloads } from '@/app/_components/mobile-downloads'
 import { PhoneShot } from '@/app/_components/shot'
 import { SHOTS } from '@/app/_lib/shots'
 
@@ -20,8 +21,7 @@ const SCREENS = [
 ]
 
 /**
- * Actovia for iPhone is a remote, not a second app: the computer stays the
- * hub, the phone asks and watches.
+ * Both phone apps pair with the desktop. The gallery shows the iPhone interface.
  */
 export function IPhone() {
   return (
@@ -35,12 +35,15 @@ export function IPhone() {
             Your computer, in your pocket.
           </h2>
           <p className="type-lede text-graphite max-w-[48ch] lg:justify-self-end">
-            Pair Actovia for iPhone with a QR code, and the Actovia on your
-            computer becomes the hub. Ask from anywhere in the house; the work
-            runs on your desk, with its tools, its files and its models.
+            Scan a QR code to pair your iPhone or Android phone. Keep chatting
+            from anywhere while your computer runs the tools and connects to
+            your models.
           </p>
         </div>
 
+        <div className="mt-7">
+          <MobileDownloads />
+        </div>
         <ul className="border-hairline mt-16 grid border-t sm:mt-20 sm:grid-cols-3">
           {SCREENS.map((s, i) => (
             <li
@@ -65,8 +68,8 @@ export function IPhone() {
         </ul>
 
         <p className="text-graphite mt-16 max-w-[64ch] text-sm">
-          Face ID on your phone unlocks Actovia on your computer. Pairing works
-          on your own network, over an encrypted connection your phone verifies.
+          Unlock Actovia with your phone’s screen lock. Pairing works on your
+          own network, over an encrypted connection your phone verifies.
           Philharmonic comes along too: follow a group&apos;s run, answer the PM
           and approve a step from wherever you are.
         </p>

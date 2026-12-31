@@ -6,7 +6,11 @@ import {
   detectPlatform,
   downloadTarget
 } from '../app/_lib/platform'
-import { RELEASES_URL, resolveDownloads } from '../app/_lib/release'
+import {
+  ANDROID_APK_URL,
+  RELEASES_URL,
+  resolveDownloads
+} from '../app/_lib/release'
 
 describe('download recommendations', () => {
   const cases = [
@@ -48,7 +52,7 @@ describe('download recommendations', () => {
         userAgent: 'Mozilla/5.0 (Linux; Android 16)',
         userAgentData: { platform: 'Android' }
       },
-      null
+      'android'
     ],
     [
       'ChromeOS',
@@ -58,6 +62,17 @@ describe('download recommendations', () => {
       },
       null
     ],
+    [
+      'Android Chrome',
+      { userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel)' },
+      'android'
+    ],
+    [
+      'Android hint',
+      { userAgent: 'Linux', userAgentData: { platform: 'Android' } },
+      'android'
+    ],
+    ['Windows Phone', { userAgent: 'Windows Phone 10.0; Android 6.0' }, null],
     ['unknown', { userAgent: '' }, null]
   ] as const
   for (const [name, browser, expected] of cases) {
@@ -65,6 +80,16 @@ describe('download recommendations', () => {
       assert.equal(detectPlatform(browser), expected)
     })
   }
+
+  it('offers the universal Android APK even when desktop releases are unavailable', () => {
+    const result = downloadTarget(resolveDownloads(null), 'android', null)
+    assert.equal(result.href, ANDROID_APK_URL)
+    assert.equal(
+      result.href,
+      'https://github.com/actovia-ai/android/releases/latest/download/Actovia.apk'
+    )
+    assert.match(result.label, /Android/)
+  })
 
   it('points Windows to the installer, never the update package', () => {
     const downloads = resolveDownloads({

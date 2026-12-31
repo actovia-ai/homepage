@@ -1,6 +1,7 @@
-import { APP_STORE_URL, type Downloads } from './release'
+import { ANDROID_APK_URL, APP_STORE_URL, type Downloads } from './release'
 
-export type DownloadPlatform = 'mac' | 'windows' | 'linux' | 'iphone'
+export type DownloadPlatform =
+  'mac' | 'windows' | 'linux' | 'iphone' | 'android'
 export type DownloadArchitecture = 'x64' | 'arm64'
 
 export function detectArchitecture(
@@ -31,7 +32,8 @@ export function detectPlatform(
   if (/Macintosh/iu.test(ua) && (browser.maxTouchPoints ?? 0) > 1)
     return 'iphone'
   // Android and ChromeOS also contain Linux in their user agents.
-  if (/Android|CrOS|Windows Phone/iu.test(`${hint} ${ua}`)) return null
+  if (/CrOS|Chrome OS|Windows Phone/iu.test(`${hint} ${ua}`)) return null
+  if (/Android/iu.test(`${hint} ${ua}`)) return 'android'
   if (/Windows/iu.test(hint)) return 'windows'
   if (/macOS/iu.test(hint)) return 'mac'
   if (/Linux/iu.test(hint)) return 'linux'
@@ -80,6 +82,12 @@ export function downloadTarget(
           architecture === null
             ? 'Choose x64 or ARM64 below'
             : `${architecture === 'arm64' ? 'ARM64' : 'x86-64'} Linux · .deb or .rpm`
+      }
+    case 'android':
+      return {
+        href: ANDROID_APK_URL,
+        label: 'Download for Android',
+        detail: 'Android 11 or later · APK from GitHub'
       }
     case 'iphone':
       return {

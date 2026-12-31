@@ -2,19 +2,16 @@
 
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 
-import { AppStoreBadge } from '@/app/_components/app-store-badge'
 import { GithubMark } from '@/app/_components/local-nav'
+import { MobileDownloads } from '@/app/_components/mobile-downloads'
 import { downloadTarget } from '@/app/_lib/platform'
-import { REPO_URL, type Downloads } from '@/app/_lib/release'
+import { ANDROID_REPO_URL, REPO_URL, type Downloads } from '@/app/_lib/release'
 import { useDetectedArchitecture } from '@/app/_lib/use-detected-architecture'
 import { useDetectedPlatform } from '@/app/_lib/use-detected-platform'
 
 export function HeroDownload({ downloads }: { downloads: Downloads }) {
-  const target = downloadTarget(
-    downloads,
-    useDetectedPlatform(),
-    useDetectedArchitecture()
-  )
+  const platform = useDetectedPlatform()
+  const target = downloadTarget(downloads, platform, useDetectedArchitecture())
   return (
     <div className="lg:row-span-2 lg:pt-1">
       <div className="flex flex-wrap items-center gap-3">
@@ -29,7 +26,7 @@ export function HeroDownload({ downloads }: { downloads: Downloads }) {
           />
         </a>
         <a
-          href={REPO_URL}
+          href={platform === 'android' ? ANDROID_REPO_URL : REPO_URL}
           className="border-hairline bg-panel text-ink hover:bg-sunk inline-flex items-center gap-2.5 rounded-[6px] border px-5 py-3 text-base font-medium transition-[background-color,scale] duration-150 active:scale-[0.97]"
         >
           <GithubMark className="size-4" />
@@ -46,12 +43,9 @@ export function HeroDownload({ downloads }: { downloads: Downloads }) {
           All downloads
         </a>
       </p>
-      <div className="border-hairline mt-6 flex items-center gap-5 border-t pt-5">
-        <div>
-          <p className="text-ink text-sm font-medium">Take it with you.</p>
-          <p className="text-graphite mt-1 text-sm">Actovia for iPhone</p>
-        </div>
-        <AppStoreBadge />
+      <div className="border-hairline mt-6 border-t pt-5">
+        <p className="text-ink mb-3 text-sm font-medium">Pair your phone</p>
+        <MobileDownloads />
       </div>
     </div>
   )

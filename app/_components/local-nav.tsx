@@ -11,7 +11,7 @@ const LINKS = [
   { href: '/#features', label: 'Features' },
   { href: '/#scenes', label: 'Scenes' },
   { href: '/#run', label: 'How it works' },
-  { href: '/#iphone', label: 'iPhone' },
+  { href: '/#iphone', label: 'iPhone & Android' },
   { href: '/#privacy', label: 'Privacy' },
   { href: '/docs', label: 'Docs' }
 ]
@@ -48,7 +48,7 @@ export function LocalNav({ downloadHref }: { downloadHref: string }) {
                 href={l.href}
                 aria-current={active ? 'location' : undefined}
                 className={cn(
-                  'relative hidden items-center gap-2 px-3 py-2 transition-colors duration-150 lg:inline-flex',
+                  'relative hidden items-center gap-1.5 px-2 py-2 transition-colors duration-150 lg:inline-flex',
                   active ? 'text-ink' : 'text-graphite hover:text-ink'
                 )}
               >

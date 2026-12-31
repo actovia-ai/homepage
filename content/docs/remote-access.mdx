@@ -21,7 +21,7 @@ paired, nothing listens on the network.
 
 Open a pairing window in **Settings → Integrations → Devices**, or from a
 terminal on that computer with [`actovia pair`](/docs/cli/reference#actovia-pair),
-and scan the QR code with the iPhone app. The window lasts two minutes, its
+and scan the QR code with the [Android](/docs/android) or [iPhone](/docs/iphone) app. The window lasts two minutes, its
 code works once, and five wrong guesses close it.
 
 The phone keeps the computer's certificate fingerprint and refuses any other.
@@ -50,7 +50,7 @@ same pairing.
 
 ### Setting up Tailscale
 
-1. Install Tailscale on the computer and on the iPhone, and sign both into the
+1. Install Tailscale on the computer and on the phone, and sign both into the
    same tailnet (the same account).
 2. In the Tailscale admin console, under **DNS**, keep **MagicDNS** on. A
    pairing link names the computer by its MagicDNS name

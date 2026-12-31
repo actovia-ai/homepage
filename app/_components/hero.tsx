@@ -43,7 +43,7 @@ export function Hero({ downloads }: { downloads: Downloads }) {
               Actovia chats, searches the web, writes code in a folder of its
               own and keeps going until the job is done. Your chats stay on your
               computer, it talks to the models you choose with your own keys,
-              and the iPhone app you pair with it works with the same chats.
+              and you can continue the same chats on iPhone or Android.
             </p>
           </div>
 
