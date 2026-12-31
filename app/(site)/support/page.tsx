@@ -7,7 +7,7 @@ import { openGraph } from '@/app/_lib/og'
 import { REPO_URL } from '@/app/_lib/release'
 
 const DESCRIPTION =
-  'Help with Actovia and Actovia for iPhone: the docs, answers to the common questions, and where to report a problem.'
+  'Get help with Actovia on your computer, iPhone or Android phone. Find guides, answers to common questions and where to report a problem.'
 
 export const metadata: Metadata = {
   title: 'Support — Actovia',
@@ -18,8 +18,13 @@ export const metadata: Metadata = {
 
 const QUESTIONS: { q: string; a: React.ReactNode; href: string }[] = [
   {
-    q: 'My iPhone can’t find my computer.',
-    a: 'Both need to be on the same network, and Actovia must be running on the computer. Pair again from Settings → Devices on the computer; away from home, set up remote access first.',
+    q: 'Where do I get Actovia for my phone?',
+    a: 'Download Actovia from the App Store on iPhone or install the APK from GitHub on Android 11 or later. Both use the same pairing code from your computer.',
+    href: '/docs/installation#mobile-apps'
+  },
+  {
+    q: 'My phone can’t find my computer.',
+    a: 'Keep Actovia running on the computer and connect both devices to the same network. Pair again from Settings → Devices on the computer. Away from home, set up remote access first.',
     href: '/docs/remote-access'
   },
   {
@@ -34,7 +39,7 @@ const QUESTIONS: { q: string; a: React.ReactNode; href: string }[] = [
   },
   {
     q: 'How do I update?',
-    a: 'Settings → About checks for a new version on your Mac.',
+    a: 'On a Mac, check Settings → About. On iPhone, use the App Store. On Android, install the latest APK over the existing app to keep your pairings.',
     href: '/docs/installation#updates'
   },
   {
