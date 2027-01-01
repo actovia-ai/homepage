@@ -1,5 +1,3 @@
-import { Download } from 'lucide-react'
-
 import { AppStoreBadge } from '@/app/_components/app-store-badge'
 import { ANDROID_APK_URL } from '@/app/_lib/release'
 
@@ -9,10 +7,14 @@ export function MobileDownloads() {
       <AppStoreBadge />
       <a
         href={ANDROID_APK_URL}
-        className="inline-flex h-10 items-center gap-2 rounded-md border border-white/50 bg-black px-3 text-sm font-medium text-white hover:opacity-85"
+        className="focus-visible:outline-sun-deep inline-flex rounded-md hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4"
       >
-        <Download aria-hidden className="size-4 text-[#95e7ab]" />
-        Android APK
+        <img
+          src="/brand/android-apk-badge.svg"
+          width={124}
+          height={40}
+          alt="Download Android APK"
+        />
       </a>
     </div>
   )
